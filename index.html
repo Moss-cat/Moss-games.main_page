@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moss-games游戏中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0 20px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #60a5fa;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .game-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .game-header {
+            padding: 25px 25px 15px;
+            position: relative;
+        }
+        
+        .game-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .game-title {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+        
+        .game-category {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .game-info {
+            padding: 0 25px 20px;
+        }
+        
+        .game-description {
+            color: #cbd5e1;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .game-features {
+            margin-bottom: 25px;
+        }
+        
+        .features-title {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .features-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .feature-tag {
+            padding: 6px 12px;
+            background: rgba(100, 116, 139, 0.2);
+            color: #cbd5e1;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+        
+        .game-actions {
+            padding: 0 25px 25px;
+        }
+        
+        .play-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .play-btn:hover {
+            background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
+            transform: scale(1.02);
+        }
+        
+        .game-frame {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .frame-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .frame-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.9);
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0;
+            border-bottom: 1px solid #475569;
+        }
+        
+        .frame-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+        
+        .frame-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .frame-btn {
+            background: rgba(100, 116, 139, 0.5);
+            border: none;
+            color: #f1f5f9;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .frame-btn:hover {
+            background: rgba(100, 116, 139, 0.8);
+        }
+        
+        .close-btn {
+            background: #ef4444;
+        }
+        
+        .close-btn:hover {
+            background: #dc2626;
+        }
+        
+        .frame-content {
+            width: 100%;
+            height: calc(100% - 70px);
+            background: white;
+            border-radius: 0 0 10px 10px;
+            overflow: hidden;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #f1f5f9;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(100, 116, 139, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .game-stats {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-gamepad"></i> 游戏中心</h1>
+            <p class="subtitle">精选三款经典游戏：2048数字拼图、贪吃蛇和塔防游戏。点击任意游戏即可开始游玩。</p>
+            
+            <div class="game-stats">
+                <div class="stat-card">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">精选游戏</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">免费畅玩</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">离线</div>
+                    <div class="stat-label">无需网络</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="game-grid" id="gameGrid">
+            <!-- 游戏卡片将通过JavaScript动态生成 -->
+        </div>
+        
+        <footer>
+            <p>© 2026 游戏中心 | 包含2048、贪吃蛇、塔防三款经典游戏</p>
+        </footer>
+    </div>
+    
+    <!-- 游戏iframe容器 -->
+    <div class="game-frame" id="gameFrame">
+        <div class="frame-container">
+            <div class="frame-header">
+                <div class="frame-title" id="frameTitle">游戏加载中...</div>
+                <div class="frame-controls">
+                    <button class="frame-btn" id="fullscreenBtn" title="全屏"><i class="fas fa-expand"></i></button>
+                    <button class="frame-btn close-btn" id="closeBtn"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="frame-content">
+                <div class="loading" id="loadingText">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                    <div>游戏加载中，请稍候...</div>
+                </div>
+                <iframe id="gameIframe" sandbox="allow-scripts allow-same-origin"></iframe>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 游戏数据
+        const games = [
+            {
+                id: 1,
+                title: "2048",
+                description: "经典的数字合并游戏，通过滑动键盘方向键，将相同数字合并，目标是得到2048方块。简单易上手但极具挑战性。",
+                category: "益智游戏",
+                type: "local",
+                file: "https://moss-cat.github.io/Moss-games.2048/",
+                icon: "fas fa-th",
+                color: "#3b82f6",
+                features: ["数字合并", "策略思考", "无限挑战", "高分记录"],
+                difficulty: "中等"
+            },
+            {
+                id: 2,
+                title: "贪吃蛇",
+                description: "控制小蛇吃掉食物变长，但要小心不要撞到墙壁或自己的身体。随着长度增加，挑战也越来越大。",
+                category: "街机游戏",
+                type: "local",
+                file: "https://moss-cat.github.io/Moss-games.snakes/",
+                icon: "fas fa-otter",
+                color: "#10b981",
+                features: ["经典怀旧", "简单操作", "速度挑战", "长度记录"],
+                difficulty: "简单"
+            },
+            {
+                id: 3,
+                title: "塔防游戏",
+                description: "建造防御塔来阻止敌人穿越你的领地。策略性地放置不同类型的塔，升级它们，并击败所有进攻的敌人。",
+                category: "策略游戏",
+                type: "local",
+                file: "https://moss-cat.github.io/Moss-games.towerdefence/",
+                icon: "fas fa-tower-observation",
+                color: "#8b5cf6",
+                features: ["策略布局", "多种防御塔", "敌人波次", "资源管理"],
+                difficulty: "困难"
+            }
+        ];
+        
+        // DOM元素
+        const gameGrid = document.getElementById('gameGrid');
+        const gameFrame = document.getElementById('gameFrame');
+        const gameIframe = document.getElementById('gameIframe');
+        const closeBtn = document.getElementById('closeBtn');
+        const loadingText = document.getElementById('loadingText');
+        const frameTitle = document.getElementById('frameTitle');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        
+        // 渲染游戏卡片
+        function renderGames() {
+            gameGrid.innerHTML = '';
+            
+            games.forEach(game => {
+                const gameCard = document.createElement('div');
+                gameCard.className = 'game-card';
+                gameCard.innerHTML = `
+                    <div class="game-header">
+                        <div class="game-icon" style="background: ${game.color}20; color: ${game.color};">
+                            <i class="${game.icon}"></i>
+                        </div>
+                        <h2 class="game-title">${game.title}</h2>
+                        <div class="game-category">${game.category}</div>
+                    </div>
+                    <div class="game-info">
+                        <p class="game-description">${game.description}</p>
+                        
+                        <div class="game-features">
+                            <div class="features-title">游戏特点</div>
+                            <div class="features-list">
+                                ${game.features.map(feature => `<span class="feature-tag">${feature}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="game-actions">
+                        <button class="play-btn" data-id="${game.id}" style="background: linear-gradient(90deg, ${game.color} 0%, ${adjustColor(game.color, -30)} 100%);">
+                            <i class="fas fa-play"></i> 开始游戏
+                        </button>
+                    </div>
+                `;
+                
+                gameGrid.appendChild(gameCard);
+            });
+            
+            // 为所有开始游戏按钮添加事件监听
+            document.querySelectorAll('.play-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const gameId = parseInt(this.getAttribute('data-id'));
+                    const game = games.find(g => g.id === gameId);
+                    
+                    if (game) {
+                        openGame(game);
+                    }
+                });
+            });
+        }
+        
+        // 调整颜色亮度
+        function adjustColor(color, amount) {
+            // 简化处理，实际应用中可以使用完整的颜色调整函数
+            return color;
+        }
+        
+        // 打开游戏
+        function openGame(game) {
+            loadingText.style.display = 'block';
+            gameFrame.style.display = 'block';
+            frameTitle.textContent = `正在玩: ${game.title}`;
+            
+            // 设置iframe的src
+            gameIframe.src = game.file;
+            
+            // 添加iframe加载完成事件
+            gameIframe.onload = function() {
+                loadingText.style.display = 'none';
+            };
+            
+            // 添加加载错误处理
+            gameIframe.onerror = function() {
+                loadingText.innerHTML = `
+                    <div style="text-align: center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px; color: #fbbf24;"></i>
+                        <h3>游戏加载失败</h3>
+                        <p>无法加载游戏文件: ${game.file}</p>
+                        <p style="margin-top: 20px; font-size: 0.9rem; color: #94a3b8;">
+                            请确保游戏文件 <strong>${game.file}</strong> 与当前页面在同一目录下
+                        </p>
+                        <p style="margin-top: 10px; font-size: 0.9rem; color: #94a3b8;">
+                            或者您可以在线搜索 "${game.title} HTML5 游戏" 并下载相应的HTML文件
+                        </p>
+                    </div>
+                `;
+            };
+        }
+        
+        // 关闭游戏
+        function closeGame() {
+            gameFrame.style.display = 'none';
+            gameIframe.src = '';
+            loadingText.style.display = 'block';
+            loadingText.innerHTML = `
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                <div>游戏加载中，请稍候...</div>
+            `;
+            frameTitle.textContent = '游戏加载中...';
+        }
+        
+        // 全屏切换
+        function toggleFullscreen() {
+            const elem = document.documentElement;
+            
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) {
+                    elem.msRequestFullscreen();
+                }
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            }
+        }
+        
+        // 事件监听
+        closeBtn.addEventListener('click', closeGame);
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+        
+        // 点击游戏框架外部关闭
+        gameFrame.addEventListener('click', function(e) {
+            if (e.target === gameFrame) {
+                closeGame();
+            }
+        });
+        
+        // 键盘事件：按ESC键关闭游戏
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && gameFrame.style.display === 'block') {
+                closeGame();
+            }
+        });
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderGames();
+            
+            // 检查URL参数，如果有game参数则直接打开游戏
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameParam = urlParams.get('game');
+            
+            if (gameParam) {
+                const game = games.find(g => g.file === gameParam);
+                if (game) {
+                    setTimeout(() => openGame(game), 500);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
